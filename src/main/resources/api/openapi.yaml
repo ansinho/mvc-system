@@ -1,0 +1,28 @@
+openapi: 3.0.3
+info:
+  title: API de Empresas
+  description: Documentação da API de empresas. Apenas estudos.
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:8080
+    description: Local
+
+paths:
+  /companies:
+    $ref: "company.yaml#/paths/~1companies"
+  /companies/{id}:
+    $ref: "company.yaml#/paths/~1companies~1{id}"
+
+components:
+  schemas:
+    PageCompanyResponse:
+      $ref: "company.yaml#/components/schemas/PageCompanyResponse"
+    CompanyResponse:
+      $ref: "company.yaml#/components/schemas/CompanyResponse"
+    CreateCompany:
+      $ref: "company.yaml#/components/schemas/CreateCompany"
+    Pageable:
+      $ref: "company.yaml#/components/schemas/Pageable"
+    Sort:
+      $ref: "company.yaml#/components/schemas/Sort"

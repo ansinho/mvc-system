@@ -1,0 +1,284 @@
+paths:
+  /companies:
+    post:
+      operationId: createCompany
+      summary: Cria uma nova empresa
+      tags:
+        - Companies
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCompany"
+      responses:
+        "201":
+          description: Empresa criada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompanyResponse"
+    get:
+      operationId: findAllCompanies
+      summary: Busca empresas com paginação e filtro
+      description: Retorna uma lista paginada de empresas com opção de busca textual.
+      tags:
+        - Companies
+      parameters:
+        - name: page
+          in: query
+          description: Número da página (inicia em 0)
+          required: false
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+
+        - name: size
+          in: query
+          description: Quantidade de registros por página
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 10
+
+        - name: sort
+          in: query
+          description:
+            Campo de ordenação. Formato: campo,asc|desc
+          required: false
+          schema:
+            type: string
+            example: name,asc
+
+        # - name: search
+        #   in: query
+        #   description: Texto para filtro por nome ou CNPJ
+        #   required: false
+        #   schema:
+        #     type: string
+        #     example: XPTO
+      responses:
+        "200":
+          description: Página de empresas
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageCompanyResponse"
+
+  /companies/{id}:
+    get:
+      operationId: findCompanyById
+      summary: Busca uma empresa pelo ID
+      tags:
+        - Companies
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Empresa encontrada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompanyResponse"
+
+    put:
+      operationId: updateCompany
+      summary: Atualiza uma empresa pelo ID
+      tags:
+        - Companies
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateCompany"
+      responses:
+        "200":
+          description: Empresa atualizada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompanyResponse"
+
+    delete:
+      operationId: deleteCompany
+      summary: Deleta uma empresa pelo ID
+      tags:
+        - Companies
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: Empresa removida com sucesso
+
+components:
+  schemas:
+    PageCompanyResponse:
+      type: object
+      description: Estrutura padrão de paginação
+      properties:
+        content:
+          type: array
+          items:
+            $ref: "#/components/schemas/CompanyResponse"
+        pageable:
+          $ref: "#/components/schemas/Pageable"
+        totalElements:
+          type: integer
+          format: int64
+          example: 125
+        totalPages:
+          type: integer
+          example: 13
+        size:
+          type: integer
+          example: 10
+        number:
+          type: integer
+          example: 0
+        first:
+          type: boolean
+          example: true
+        last:
+          type: boolean
+          example: false
+        numberOfElements:
+          type: integer
+          example: 10
+        empty:
+          type: boolean
+          example: false
+    CompanyResponse:
+      type: object
+      description: Representação de uma empresa
+      properties:
+        id:
+          type: string
+          format: int64
+          description: Identificador da empresa
+          example: "c952a64c-955d-4f16-8ebd-14361c31657c"
+        name:
+          type: string
+          description: Nome da empresa
+          example: Empresa XPTO LTDA
+        cnpj:
+          type: string
+          description: CNPJ da empresa
+          example: 12.345.678/0001-99
+
+    CreateCompany:
+      type: object
+      required:
+        - name
+        - cnpj
+        - address
+      properties:
+        name:
+          type: string
+          description: Nome da empresa
+          example: Empresa XPTO LTDA
+        cnpj:
+          type: string
+          description: CNPJ da empresa
+          example: 12.345.678/0001-99
+        address:
+          $ref: "#/components/schemas/AddressDTO"
+
+    UpdateCompany:
+      type: object
+      required:
+        - name
+        - address
+      properties:
+        name:
+          type: string
+          description: Nome da empresa
+          example: Empresa XPTO LTDA
+        address:
+          $ref: "#/components/schemas/AddressDTO"
+
+    AddressDTO:
+      type: object
+      required:
+        - street
+        - number
+        - city
+        - state
+        - zipCode
+      properties:
+        street:
+          type: string
+          description: Rua da empresa
+          example: Avenida Paulista
+        number:
+          type: integer
+          description: Número do endereço
+          example: "1000"
+        complement:
+          type: string
+          description: Complemento do endereço
+          example: Sala 101
+        city:
+          type: string
+          description: Cidade
+          example: São Paulo
+        state:
+          type: string
+          description: Estado
+          example: SP
+        zipCode:
+          type: string
+          description: CEP
+          example: 01310-000
+
+    Pageable:
+      type: object
+      properties:
+        pageNumber:
+          type: integer
+          example: 0
+        pageSize:
+          type: integer
+          example: 10
+        offset:
+          type: integer
+          format: int64
+          example: 0
+        paged:
+          type: boolean
+          example: true
+        unpaged:
+          type: boolean
+          example: false
+        sort:
+          $ref: "#/components/schemas/Sort"
+    Sort:
+      type: object
+      properties:
+        sorted:
+          type: boolean
+          example: true
+        unsorted:
+          type: boolean
+          example: false
+        empty:
+          type: boolean
+          example: false
